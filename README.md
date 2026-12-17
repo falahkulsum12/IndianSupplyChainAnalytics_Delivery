@@ -34,6 +34,46 @@ the raw data**, and presents a dark **"Executive Freight Control Tower"** dashbo
 
 ---
 
+## 🖥️ Dashboard preview
+
+### Overview — full-year 2024
+
+![Overview page — executive freight control tower](supply-chain-inventory-bi/assets/live_previews/live_overview_2024.png)
+
+*Command zone with synced slicers and frosted KPI cards, the live 36-state India choropleth,
+and the dark insights footer — all driven by DAX over the live model.*
+
+### Filtered context — South region
+
+![Overview filtered to the South region](supply-chain-inventory-bi/assets/live_previews/live_overview_south_filtered.png)
+
+*Same page after selecting **Region = South** — KPIs, dynamic filter-context banner, map shades and
+insight cards all recalculate; no hardcoded values anywhere.*
+
+### Routes & Carriers
+
+![Routes and Carriers page](supply-chain-inventory-bi/assets/live_previews/live_routes_2024.png)
+
+*Corridor performance, carrier actual-vs-contracted SLA gaps, transit-time bars and a carrier scorecard.*
+
+### Suppliers & Orders
+
+![Suppliers and Orders page](supply-chain-inventory-bi/assets/live_previews/live_suppliers_2024.png)
+
+*Supplier defect exposure, lead times, unit costs and the high-spend defect watch.*
+
+### Live India choropleth proof
+
+![India 36-state choropleth proof render](supply-chain-inventory-bi/assets/maps/svg_map_preview.png)
+
+*Proof render of the live `[India Region Map SVG]` measure — five-zone shading vs South-filtered states.*
+
+> All previews are 2560×1440 Retina exports of the real report data. Open
+> [`assets/live_dashboard_preview.html`](supply-chain-inventory-bi/assets/live_dashboard_preview.html)
+> for the interactive browser version with working slicers.
+
+---
+
 ## 📊 Key findings the dashboard surfaces
 
 | Metric | Value | Why it matters |

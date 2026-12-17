@@ -1,0 +1,21 @@
+route_id,origin,destination,RouteLabel,CorridorShort,distance,avg_delivery_time
+1,Pune,Jaipur,R01 · Pune → Jaipur,Pune → Jaipur,949.00,23.40
+2,Mumbai,Hyderabad,R02 · Mumbai → Hyderabad,Mumbai → Hyderabad,758.50,13.90
+3,Kolkata,Jaipur,R03 · Kolkata → Jaipur,Kolkata → Jaipur,,19.20
+4,Delhi,Hyderabad,R04 · Delhi → Hyderabad,Delhi → Hyderabad,1256.90,28.10
+5,Kolkata,Hyderabad,R05 · Kolkata → Hyderabad,Kolkata → Hyderabad,729.80,13.40
+6,Chennai,Hyderabad,R06 · Chennai → Hyderabad,Chennai → Hyderabad,729.80,14.90
+7,Unknown,Jaipur,R07 · Unknown → Jaipur,Unknown → Jaipur,1273.80,23.10
+8,Chennai,Ahmedabad,R08 · Chennai → Ahmedabad,Chennai → Ahmedabad,1030.20,22.60
+9,Unknown,Ahmedabad,R09 · Unknown → Ahmedabad,Unknown → Ahmedabad,659.20,15.70
+10,Bangalore,Unknown,R10 · Bangalore → Unknown,Bangalore → Unknown,962.80,20.50
+11,Delhi,Indore,R11 · Delhi → Indore,Delhi → Indore,661.00,13.40
+12,Chennai,Jaipur,R12 · Chennai → Jaipur,Chennai → Jaipur,660.30,12.90
+13,Kolkata,Unknown,R13 · Kolkata → Unknown,Kolkata → Unknown,872.60,18.50
+14,Delhi,Jaipur,R14 · Delhi → Jaipur,Delhi → Jaipur,226.00,4.20
+15,Delhi,Unknown,R15 · Delhi → Unknown,Delhi → Unknown,282.50,6.30
+16,Bangalore,Lucknow,R16 · Bangalore → Lucknow,Bangalore → Lucknow,631.30,12.00
+17,Bangalore,Ahmedabad,R17 · Bangalore → Ahmedabad,Bangalore → Ahmedabad,496.20,11.20
+18,Pune,Indore,R18 · Pune → Indore,Pune → Indore,894.30,21.60
+19,Kolkata,Indore,R19 · Kolkata → Indore,Kolkata → Indore,527.60,11.80
+20,Bangalore,Indore,R20 · Bangalore → Indore,Bangalore → Indore,376.30,7.00

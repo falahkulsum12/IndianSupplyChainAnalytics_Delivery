@@ -1,0 +1,99 @@
+table DimDate
+	lineageTag: 2a3adc3c-25d7-513c-802a-957c9456b808
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: a52e6a9f-ed61-554b-be32-cfd7f4d5883b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 73d87944-2fcc-5e6d-b607-36a98b438295
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: caa5b941-eb7a-5c81-9dac-02c8b0e13d5b
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 26886c0f-c6ef-5338-b253-f53fb0ff3b16
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column MonthName
+		dataType: string
+		lineageTag: 4476febc-931b-535d-bece-7d2ca78fbe8f
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNumber
+
+	column MonthShort
+		dataType: string
+		lineageTag: 1f26fa64-8593-5109-8d4f-47b433b54c84
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: MonthNumber
+
+	column YearMonth
+		dataType: string
+		lineageTag: 9a4692ee-1113-50fe-9e2a-1fff33b1a3de
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthSort
+
+	column MonthYearLabel
+		dataType: string
+		lineageTag: e29a22d9-398a-58a3-a974-3c71b597058e
+		summarizeBy: none
+		sourceColumn: MonthYearLabel
+		sortByColumn: YearMonthSort
+
+	column YearMonthSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 52150ca2-4d0d-5711-a372-905e1d39744c
+		summarizeBy: none
+		sourceColumn: YearMonthSort
+
+	column WeekOfYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c37ab9d-e02b-549e-8d52-f10750815bb9
+		summarizeBy: none
+		sourceColumn: WeekOfYear
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+					StartDate = #date(2024, 1, 1),
+					EndDate = #date(2024, 12, 31),
+					DayCount = Duration.Days(EndDate - StartDate) + 1,
+					DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+					TableFromList = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+					TypedDate = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+					AddYear = Table.AddColumn(TypedDate, "Year", each Date.Year([Date]), Int64.Type),
+					AddQuarter = Table.AddColumn(AddYear, "Quarter", each "Q" & Number.ToText(Date.QuarterOfYear([Date])), type text),
+					AddMonthNum = Table.AddColumn(AddQuarter, "MonthNumber", each Date.Month([Date]), Int64.Type),
+					AddMonthName = Table.AddColumn(AddMonthNum, "MonthName", each Date.MonthName([Date], "en-US"), type text),
+					AddMonthShort = Table.AddColumn(AddMonthName, "MonthShort", each Date.ToText([Date], "MMM", "en-US"), type text),
+					AddYearMonth = Table.AddColumn(AddMonthShort, "YearMonth", each Date.ToText([Date], "yyyy-MM", "en-US"), type text),
+					AddMonthYearLabel = Table.AddColumn(AddYearMonth, "MonthYearLabel", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+					AddYearMonthSort = Table.AddColumn(AddMonthYearLabel, "YearMonthSort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+					AddWeek = Table.AddColumn(AddYearMonthSort, "WeekOfYear", each Date.WeekOfYear([Date]), Int64.Type)
+				in
+					AddWeek
+

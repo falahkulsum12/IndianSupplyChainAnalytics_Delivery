@@ -1,0 +1,286 @@
+table _Measures
+	lineageTag: c3cc867b-609e-586d-b6af-be97528d1772
+
+	measure 'Total Orders' = COUNTROWS(Orders)
+		formatString: #,0
+		displayFolder: 01. Order & Revenue
+		lineageTag: cc7debdc-5726-59bc-a26b-644962fa68ed
+
+	measure 'Total Order Value' = SUM(Orders[order_value])
+		formatString: ₹#,0
+		displayFolder: 01. Order & Revenue
+		lineageTag: d75db196-237d-53a5-ab2f-0063bb490e32
+
+	measure 'Avg Order Value' = AVERAGE(Orders[order_value])
+		formatString: ₹#,0
+		displayFolder: 01. Order & Revenue
+		lineageTag: 75d60166-507c-5f84-8145-f86ae4a5ffba
+
+	measure 'On-Time Orders' = CALCULATE(COUNTROWS(Orders), Orders[delivery_status] = "Delivered")
+		formatString: #,0
+		displayFolder: 02. Delivery & Delays
+		lineageTag: 534eaccc-ad95-5234-b0bd-1127276744a3
+
+	measure 'Delayed Orders' = CALCULATE(COUNTROWS(Orders), Orders[delivery_status] = "Delayed")
+		formatString: #,0
+		displayFolder: 02. Delivery & Delays
+		lineageTag: 0788ae23-e4d7-56a9-ad44-b33bc35389ed
+
+	measure 'On-Time Delivery %' = DIVIDE([On-Time Orders], [Total Orders], 0)
+		formatString: 0.0%
+		displayFolder: 02. Delivery & Delays
+		lineageTag: a9143655-f200-5eb8-8655-fbadbecbc4b2
+
+	measure 'Delay Rate %' = DIVIDE([Delayed Orders], [Total Orders], 0)
+		formatString: 0.0%
+		displayFolder: 02. Delivery & Delays
+		lineageTag: 783bf39c-80b6-5884-a073-81fcaeec97d8
+
+	measure 'Avg Delay (Days)' = AVERAGE(Orders[delay_days])
+		formatString: 0.0" Days"
+		displayFolder: 02. Delivery & Delays
+		lineageTag: 49caf54f-5cdd-5fb4-9e5f-a33c61f66b49
+
+	measure 'Avg Delay (Late Orders)' = VAR LateAvg = CALCULATE(AVERAGE(Orders[delay_days]), Orders[delivery_status] = "Delayed") RETURN COALESCE(LateAvg, 0)
+		formatString: 0.0" Days"
+		displayFolder: 02. Delivery & Delays
+		lineageTag: e81fedd9-d651-5b07-ace9-37ed9e132a5f
+
+	measure 'Avg Actual Transit Days' = AVERAGE(Orders[ActualTransitDays])
+		formatString: 0.0" Days"
+		displayFolder: 02. Delivery & Delays
+		lineageTag: 9ddbf212-9c2f-5117-ba5a-ddb6298c2606
+
+	measure 'Total Shipping Cost' = SUM(Orders[shipping_cost])
+		formatString: ₹#,0
+		displayFolder: 03. Cost & Efficiency
+		lineageTag: bcef2896-cb49-5fb6-b811-a72ca74fa010
+
+	measure 'Avg Shipping Cost / Order' = AVERAGE(Orders[shipping_cost])
+		formatString: ₹#,0
+		displayFolder: 03. Cost & Efficiency
+		lineageTag: 8a825e5e-0c9d-536a-812e-3b964e902c0b
+
+	measure 'Shipping Cost Ratio %' = DIVIDE([Total Shipping Cost], [Total Order Value], 0)
+		formatString: 0.0%
+		displayFolder: 03. Cost & Efficiency
+		lineageTag: ee774f1e-0cfd-5e9a-943e-2239d6d994d0
+
+	measure 'Net Order Value' = [Total Order Value] - [Total Shipping Cost]
+		formatString: ₹#,0
+		displayFolder: 03. Cost & Efficiency
+		lineageTag: ca2e084e-e885-501b-a05e-c723dfc7a54d
+
+	measure 'Active Routes' = DISTINCTCOUNTNOBLANK(Orders[route_id])
+		formatString: #,0
+		displayFolder: 04. Network & Partners
+		lineageTag: 67fa295c-0124-5b87-9495-7d0c84aa4e90
+
+	measure 'Avg Route Distance (km)' = CALCULATE(AVERAGE(Routes[distance]), CROSSFILTER(Orders[route_id], Routes[route_id], Both))
+		formatString: #,0" km"
+		displayFolder: 04. Network & Partners
+		lineageTag: af0d60cd-58a2-56d6-90d8-3fd5c6993a91
+
+	measure 'Avg Carrier On-Time Rate' = CALCULATE(AVERAGE(Carriers[on_time_rate]), CROSSFILTER(Orders[carrier_id], Carriers[carrier_id], Both))
+		formatString: 0.0%
+		displayFolder: 04. Network & Partners
+		lineageTag: 06eb17b2-4388-5668-8fca-2e7a3def2f7c
+
+	measure 'Active Suppliers' = DISTINCTCOUNTNOBLANK(Orders[supplier_id])
+		formatString: #,0
+		displayFolder: 04. Network & Partners
+		lineageTag: e6a2ff1e-ea76-5867-9284-87c3ca90a388
+
+	measure 'Avg Supplier Lead Time' = CALCULATE(AVERAGE(Suppliers[lead_time]), CROSSFILTER(Orders[supplier_id], Suppliers[supplier_id], Both))
+		formatString: 0.0" Days"
+		displayFolder: 04. Network & Partners
+		lineageTag: 638d9a77-a4b6-51f8-82b9-96a2ee374664
+
+	measure 'Avg Supplier Defect Rate' = CALCULATE(AVERAGE(Suppliers[defect_rate]), CROSSFILTER(Orders[supplier_id], Suppliers[supplier_id], Both))
+		formatString: 0.00%
+		displayFolder: 04. Network & Partners
+		lineageTag: 7898a9de-c44e-5bfd-85d9-07879131ddbd
+
+	measure 'Avg Cost per Unit' = CALCULATE(AVERAGE(Suppliers[cost_per_unit]), CROSSFILTER(Orders[supplier_id], Suppliers[supplier_id], Both))
+		formatString: ₹#,0
+		displayFolder: 04. Network & Partners
+		lineageTag: 2927454d-5f85-50d6-975b-02aebda5a878
+
+	measure 'Dynamic Filter Context' = VAR RegSel = IF(ISFILTERED(Orders[region]), IF(COUNTROWS(VALUES(Orders[region])) > 2, FORMAT(COUNTROWS(VALUES(Orders[region])), "0") & " Regions", CONCATENATEX(VALUES(Orders[region]), Orders[region], ", ")), "All Regions") VAR MonSel = IF(ISFILTERED(DimDate[MonthShort]), IF(COUNTROWS(VALUES(DimDate[MonthShort])) > 3, FORMAT(COUNTROWS(VALUES(DimDate[MonthShort])), "0") & " Months", CONCATENATEX(VALUES(DimDate[MonthShort]), DimDate[MonthShort], ", ")), "Full Year 2024") VAR StaSel = IF(ISFILTERED(Orders[delivery_status]), CONCATENATEX(VALUES(Orders[delivery_status]), Orders[delivery_status], ", "), "All Statuses") VAR OrgSel = IF(ISFILTERED(Routes[origin]), " · Hub: " & IF(COUNTROWS(VALUES(Routes[origin])) > 2, FORMAT(COUNTROWS(VALUES(Routes[origin])), "0") & " Hubs", CONCATENATEX(VALUES(Routes[origin]), Routes[origin], ", ")), "") VAR CarSel = IF(ISFILTERED(Carriers[CarrierName]), " · Carrier: " & IF(COUNTROWS(VALUES(Carriers[CarrierName])) > 1, FORMAT(COUNTROWS(VALUES(Carriers[CarrierName])), "0") & " Carriers", CONCATENATEX(VALUES(Carriers[CarrierName]), Carriers[CarrierName], ", ")), "") VAR SupSel = IF(ISFILTERED(Suppliers[SupplierName]), " · Supplier: " & IF(COUNTROWS(VALUES(Suppliers[SupplierName])) > 1, FORMAT(COUNTROWS(VALUES(Suppliers[SupplierName])), "0") & " Suppliers", CONCATENATEX(VALUES(Suppliers[SupplierName]), Suppliers[SupplierName], ", ")), "") RETURN "Live Scope: " & RegSel & " · " & MonSel & " · " & StaSel & OrgSel & CarSel & SupSel & "  (" & FORMAT(COALESCE([Total Orders], 0), "#,0") & " Orders)"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 2da6f1c8-5db8-5a8b-b578-8cab7d2593c5
+
+	measure 'India Region Map SVG' = VAR cN = COALESCE(CALCULATE([Total Orders], KEEPFILTERS(Orders[region] = "North")), 0) VAR cW = COALESCE(CALCULATE([Total Orders], KEEPFILTERS(Orders[region] = "West")), 0) VAR cC = COALESCE(CALCULATE([Total Orders], KEEPFILTERS(Orders[region] = "Central")), 0) VAR cE = COALESCE(CALCULATE([Total Orders], KEEPFILTERS(Orders[region] = "East")), 0) VAR cS = COALESCE(CALCULATE([Total Orders], KEEPFILTERS(Orders[region] = "South")), 0) VAR rN = IF(cN <= 0, -1, IF(cW > cN, 1, 0) + IF(cC > cN, 1, 0) + IF(cE > cN, 1, 0) + IF(cS > cN, 1, 0)) VAR rW = IF(cW <= 0, -1, IF(cN > cW, 1, 0) + IF(cC > cW, 1, 0) + IF(cE > cW, 1, 0) + IF(cS > cW, 1, 0)) VAR rC = IF(cC <= 0, -1, IF(cN > cC, 1, 0) + IF(cW > cC, 1, 0) + IF(cE > cC, 1, 0) + IF(cS > cC, 1, 0)) VAR rE = IF(cE <= 0, -1, IF(cN > cE, 1, 0) + IF(cW > cE, 1, 0) + IF(cC > cE, 1, 0) + IF(cS > cE, 1, 0)) VAR rS = IF(cS <= 0, -1, IF(cN > cS, 1, 0) + IF(cW > cS, 1, 0) + IF(cC > cS, 1, 0) + IF(cE > cS, 1, 0)) VAR colN = SWITCH(rN, -1, "rgb(226,232,240)", 0, "rgb(15,52,96)", 1, "rgb(30,64,175)", 2, "rgb(37,99,235)", 3, "rgb(59,130,246)", "rgb(96,165,250)") VAR colW = SWITCH(rW, -1, "rgb(226,232,240)", 0, "rgb(15,52,96)", 1, "rgb(30,64,175)", 2, "rgb(37,99,235)", 3, "rgb(59,130,246)", "rgb(96,165,250)") VAR colC = SWITCH(rC, -1, "rgb(226,232,240)", 0, "rgb(15,52,96)", 1, "rgb(30,64,175)", 2, "rgb(37,99,235)", 3, "rgb(59,130,246)", "rgb(96,165,250)") VAR colE = SWITCH(rE, -1, "rgb(226,232,240)", 0, "rgb(15,52,96)", 1, "rgb(30,64,175)", 2, "rgb(37,99,235)", 3, "rgb(59,130,246)", "rgb(96,165,250)") VAR colS = SWITCH(rS, -1, "rgb(226,232,240)", 0, "rgb(15,52,96)", 1, "rgb(30,64,175)", 2, "rgb(37,99,235)", 3, "rgb(59,130,246)", "rgb(96,165,250)") VAR activeZones = IF(cN > 0, 1, 0) + IF(cW > 0, 1, 0) + IF(cC > 0, 1, 0) + IF(cE > 0, 1, 0) + IF(cS > 0, 1, 0) VAR totOrd = cN + cW + cC + cE + cS VAR badge = IF(totOrd = 0, "No orders", FORMAT(activeZones, "0") & IF(activeZones = 1, " Zone", " Zones") & " · " & FORMAT(totOrd, "#,0")) RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 156 184'><g transform='translate(2,0)' stroke='rgb(255,255,255)' stroke-width='0.55' stroke-linejoin='round'><path fill-rule='nonzero' fill='" & colN & "' d='M45.0 36.7L45.5 37.3L44.7 37.6L45.8 38.4L45.9 39.6L44.8 39.4L43.8 41.3L42.2 41.0L42.3 42.6L41.2 43.2L38.2 42.8L37.1 44.3L36.3 42.2L30.1 41.9L30.3 39.0L34.3 35.7L33.3 35.4L34.0 33.8L33.2 32.2L33.6 31.5L35.2 30.3L37.2 30.0L37.6 28.6L38.6 29.0L40.2 27.7L40.7 28.3L39.0 29.3L38.9 30.1L40.6 30.9L42.0 34.5L43.0 33.8L45.0 36.7ZM62.1 48.3L61.5 48.9L60.9 48.0L58.8 48.1L57.2 46.6L56.2 46.7L55.2 45.6L56.2 44.9L53.6 43.1L51.2 44.1L51.1 43.4L50.2 43.3L50.0 42.0L51.1 40.5L49.2 39.5L50.4 38.9L49.8 37.5L50.9 35.3L53.3 34.6L56.4 35.6L56.0 34.6L57.1 33.6L58.8 36.0L61.1 36.4L63.0 37.6L62.8 38.5L67.1 40.4L63.7 43.2L63.3 46.2L62.1 48.3ZM53.5 27.6L52.9 27.8L53.4 26.3L51.5 27.1L49.9 25.1L48.0 26.0L46.1 25.0L44.3 22.6L42.8 21.6L42.2 21.9L42.4 20.9L41.1 19.4L37.9 17.7L37.3 16.0L32.5 15.0L33.6 14.5L33.3 13.3L31.9 13.6L29.2 12.6L29.5 10.9L26.9 10.3L25.9 8.8L23.3 8.9L23.2 7.0L25.4 5.6L25.9 4.4L30.1 4.2L29.0 3.1L30.9 3.7L34.2 2.2L35.4 3.1L37.5 2.3L39.8 5.0L44.6 7.4L45.2 9.0L48.0 9.8L48.7 10.8L48.2 11.1L51.2 11.2L51.2 10.4L52.1 10.8L52.8 9.8L55.1 8.9L57.3 9.1L57.8 8.3L61.7 9.1L63.5 11.2L62.1 15.4L60.6 15.9L60.7 16.7L59.2 16.7L59.6 18.1L58.7 19.3L56.1 19.5L57.1 21.6L56.1 21.4L56.3 22.9L58.9 23.5L58.3 24.9L59.8 26.5L56.5 28.7L55.4 26.7L53.5 27.6ZM45.0 23.6L40.2 25.4L40.6 27.1L38.6 29.0L36.0 27.8L34.3 27.9L34.3 25.9L32.5 26.3L28.7 24.5L27.8 16.2L28.8 16.2L29.3 15.0L30.8 14.5L31.1 13.3L33.2 13.2L33.6 14.5L32.5 15.0L37.1 15.9L37.9 17.7L41.1 19.4L42.4 20.9L42.2 21.9L43.3 21.8L45.0 23.6ZM47.3 48.2L47.9 50.2L47.1 50.7L45.6 50.1L45.9 48.4L47.3 48.2ZM49.2 39.6L46.8 43.1L47.4 48.0L45.9 48.4L45.4 49.7L48.7 50.6L49.0 53.2L46.4 54.0L46.1 54.9L45.5 51.7L43.8 53.2L43.5 52.1L42.5 52.0L42.8 52.8L41.8 53.0L42.1 54.0L40.9 53.8L41.2 52.5L40.7 52.4L41.5 52.1L38.7 49.5L38.0 45.9L33.4 45.0L33.4 42.1L36.3 42.2L37.1 44.3L38.2 42.8L40.9 43.3L42.3 42.6L42.2 41.0L43.8 41.3L44.8 39.4L45.9 39.6L45.3 36.6L47.0 37.9L47.3 39.1L49.2 39.6ZM53.5 27.6L54.2 28.3L53.7 29.2L55.4 30.6L55.3 34.1L56.6 35.5L53.3 34.6L50.9 35.3L49.8 37.5L50.4 38.9L49.2 39.6L47.3 39.1L47.0 37.9L44.3 36.2L44.4 35.0L43.0 33.8L42.0 34.5L40.6 30.9L38.9 30.1L39.0 29.3L40.7 28.3L40.2 25.4L45.1 23.5L48.0 26.0L49.9 25.1L51.5 27.1L53.4 26.3L52.9 27.8L53.5 27.6ZM62.1 48.3L68.0 50.9L68.6 52.1L71.6 53.8L72.5 53.4L74.5 54.7L75.8 54.5L75.9 55.7L78.9 56.7L79.4 55.9L81.6 56.5L82.8 59.1L84.6 60.4L83.0 60.6L82.0 61.6L83.4 62.1L82.6 62.8L82.8 63.6L85.8 65.7L83.1 65.7L79.2 68.7L79.2 70.5L80.1 71.8L78.4 75.8L77.0 76.0L75.6 74.6L76.1 71.7L73.7 71.9L69.9 68.7L69.5 69.3L68.5 68.8L67.7 70.4L66.0 70.2L66.3 68.7L65.5 69.0L65.8 69.4L64.9 68.9L64.2 69.9L64.1 69.3L63.2 69.6L64.0 68.7L63.1 67.4L61.1 68.3L60.9 69.2L58.7 69.1L59.1 68.2L58.1 67.9L58.2 69.0L57.4 69.1L56.6 68.2L56.0 68.9L56.4 67.8L55.5 68.1L56.5 67.6L56.3 66.6L55.2 67.0L55.4 67.8L54.8 67.3L53.7 68.2L54.4 68.3L55.3 72.0L56.0 71.7L56.4 73.4L55.5 74.3L54.0 73.2L53.1 73.5L52.3 70.4L53.7 69.0L52.9 67.7L53.7 66.6L55.6 66.3L55.3 65.5L57.2 61.7L56.5 60.4L52.7 59.6L52.5 58.9L50.1 58.9L48.6 60.0L48.3 59.5L50.2 58.5L48.9 58.1L49.7 57.5L47.8 55.2L47.7 54.1L48.9 53.4L49.0 51.6L47.2 48.5L46.8 43.1L49.6 39.5L51.1 40.5L50.0 42.0L50.3 43.5L51.1 43.4L51.2 44.1L53.6 43.1L56.2 44.9L55.2 45.6L56.2 46.7L57.2 46.6L58.8 48.1L60.9 48.0L61.5 48.9L62.1 48.3Z'/><path fill-rule='nonzero' fill='" & colW & "' d='M33.4 42.1L33.8 45.5L35.0 45.1L36.2 46.1L38.0 45.9L38.7 49.5L41.5 52.1L40.7 52.4L41.2 52.5L40.9 53.8L42.1 54.0L41.8 53.0L42.8 52.8L42.5 52.0L43.5 52.1L43.8 53.2L45.5 51.7L45.8 54.9L46.4 54.0L47.8 54.1L48.0 55.6L49.7 57.5L48.9 58.1L50.2 58.5L48.4 59.3L48.6 60.0L50.1 58.9L52.8 59.0L51.9 60.3L46.4 63.2L43.5 65.8L44.8 67.9L48.1 67.5L48.1 69.2L45.5 69.7L45.9 70.5L45.2 70.8L46.6 72.1L46.1 72.8L45.2 72.3L45.7 74.6L44.6 73.7L43.7 74.5L42.1 74.2L42.0 73.5L40.9 75.7L38.8 76.5L38.3 75.5L40.2 75.0L39.6 73.1L40.5 72.8L40.2 71.3L37.0 71.4L37.1 70.6L38.0 70.5L37.2 70.4L37.6 69.5L36.7 69.5L36.0 70.6L35.0 69.9L35.0 71.0L35.9 71.2L35.3 71.8L34.8 71.0L34.3 72.6L35.1 72.9L34.5 73.9L35.7 75.2L35.5 77.4L33.4 78.9L34.5 79.7L32.3 80.6L30.4 78.8L28.7 78.4L28.8 77.5L27.3 76.5L27.3 74.7L26.7 75.3L25.8 74.2L26.6 73.3L25.9 72.5L25.0 73.4L23.0 72.4L22.6 73.0L21.5 72.1L22.1 71.8L20.6 71.3L19.5 71.9L15.7 71.6L13.3 67.5L13.3 65.8L11.3 65.7L10.4 64.5L10.8 61.1L7.2 59.6L7.7 57.5L11.8 52.9L12.9 52.9L14.4 54.6L19.7 53.2L22.1 48.9L25.2 47.2L27.5 42.1L30.5 40.7L30.1 41.9L33.4 42.1ZM32.3 80.6L33.1 81.7L32.6 82.9L30.8 83.7L32.0 84.2L30.9 84.9L31.4 86.8L29.6 87.4L30.1 88.4L29.5 88.7L29.9 89.3L32.3 89.3L31.0 89.5L29.7 91.1L28.4 91.2L30.1 92.2L30.3 93.6L28.9 94.6L27.8 93.7L27.6 96.6L25.8 96.8L26.0 95.8L24.1 97.0L24.9 94.4L23.5 91.5L23.9 89.2L23.4 88.8L24.4 88.5L23.0 88.3L23.7 86.8L22.9 86.8L23.3 85.4L25.1 84.8L22.5 85.4L22.2 84.8L21.2 87.6L21.8 88.7L20.8 91.0L14.1 93.8L10.7 91.8L4.4 84.8L5.1 83.9L5.7 84.3L5.5 85.4L10.5 83.4L13.6 79.7L11.5 79.7L10.3 81.4L7.0 82.2L3.5 80.5L1.6 78.6L1.9 78.1L0.0 77.2L1.3 75.5L3.4 75.5L3.7 73.6L4.0 74.1L7.8 73.7L8.5 74.4L10.0 74.4L12.9 73.0L12.8 73.9L14.1 74.1L15.7 73.1L15.0 72.3L15.6 71.5L19.5 71.9L20.6 71.3L22.1 71.8L21.5 72.1L22.6 73.0L23.0 72.4L25.0 73.4L25.9 72.5L26.6 73.3L25.8 74.2L26.7 75.3L27.3 74.7L27.3 76.5L28.8 77.5L28.7 78.4L30.4 78.8L32.3 80.6ZM26.5 97.0L25.7 97.3L25.0 96.1L26.0 95.8L25.8 96.8L26.5 97.0ZM31.2 122.0L31.9 122.0L32.4 124.0L31.9 125.9L31.1 126.2L29.0 121.6L29.9 121.2L30.6 122.3L31.2 122.0ZM65.2 90.2L64.0 92.1L64.6 92.7L64.3 94.3L65.0 94.4L65.0 95.9L63.8 96.3L64.6 97.3L63.9 98.9L64.6 98.7L66.4 100.6L65.7 101.7L64.7 101.1L63.8 101.9L63.2 104.9L61.4 104.4L61.6 101.0L60.6 100.0L59.2 100.5L57.9 99.9L57.6 100.7L55.7 99.0L53.0 98.2L53.0 100.8L52.3 102.0L50.7 101.6L50.2 103.4L51.1 104.3L49.3 105.8L49.2 107.2L48.1 107.2L47.9 106.4L46.8 108.0L45.9 107.8L45.8 109.4L44.9 109.5L44.6 110.7L43.8 110.3L42.7 111.2L43.0 112.7L39.1 111.8L39.3 114.7L37.3 114.7L37.0 115.4L35.5 114.8L35.4 115.8L33.9 116.8L32.0 117.1L32.3 118.5L33.2 118.8L32.5 121.3L30.7 122.3L29.9 121.2L28.9 121.5L27.1 117.2L26.7 112.8L25.1 107.6L25.9 108.1L25.9 107.3L25.0 106.9L23.7 98.6L24.7 96.5L26.3 97.4L27.6 96.6L27.8 93.7L28.9 94.6L30.3 93.6L30.1 92.2L28.4 91.2L29.7 91.1L30.4 89.9L32.3 89.0L29.9 89.3L29.6 87.4L32.9 86.4L33.7 88.4L37.5 89.9L41.5 90.0L41.6 91.2L42.5 91.7L44.2 91.1L45.2 88.8L47.7 87.9L49.0 88.2L49.4 89.1L48.4 89.1L48.7 90.0L50.9 90.0L53.3 88.7L53.8 89.3L56.2 89.4L56.1 88.8L58.0 88.1L59.4 89.1L63.1 88.6L63.9 90.0L65.2 90.2Z'/><path fill-rule='nonzero' fill='" & colC & "' d='M76.3 75.5L74.9 76.5L70.1 75.9L70.2 78.2L71.7 77.9L73.1 79.1L73.0 80.1L71.8 80.6L70.2 83.5L67.5 84.1L65.0 90.3L63.1 88.6L59.4 89.1L58.0 88.1L56.1 88.8L56.2 89.4L53.8 89.3L53.3 88.7L50.9 90.0L48.7 90.0L48.4 89.1L49.4 89.1L48.7 87.8L45.2 88.8L44.2 91.1L41.9 91.7L41.5 90.0L36.9 89.8L33.3 88.1L32.9 86.4L31.7 86.9L31.1 86.4L31.0 84.5L32.0 84.2L30.8 83.5L32.6 82.9L33.1 81.7L32.3 80.6L34.5 79.7L33.4 78.9L35.5 77.4L35.7 75.2L34.5 73.9L35.1 72.9L34.3 72.6L34.8 71.0L35.3 71.8L35.9 71.2L35.0 71.0L35.0 70.0L36.0 70.6L36.7 69.5L37.6 69.5L37.2 70.4L38.0 70.5L37.1 70.6L37.0 71.4L40.2 71.3L40.5 72.8L39.6 73.1L40.2 75.0L38.3 75.5L38.8 76.5L40.9 75.7L42.0 73.5L42.1 74.2L43.7 74.5L44.6 73.7L45.7 74.6L45.2 72.3L46.1 72.8L46.6 72.1L45.2 70.8L45.9 70.5L45.5 69.7L48.1 69.2L48.1 67.5L44.8 67.9L43.5 65.8L45.7 63.6L53.0 59.3L56.6 60.4L57.3 62.3L55.3 65.5L55.6 66.3L53.7 66.6L52.9 67.7L53.7 69.0L52.3 70.6L53.4 73.8L54.0 73.2L55.5 74.3L56.4 73.4L56.0 71.7L55.3 72.0L54.4 68.3L53.7 68.2L54.8 67.3L55.4 67.8L55.2 67.0L56.3 66.6L56.5 67.6L55.5 68.1L56.4 67.8L56.0 68.9L56.6 68.2L57.4 69.1L58.2 69.0L58.1 67.9L59.1 68.2L58.7 69.1L60.9 69.2L61.1 68.3L63.1 67.4L64.0 68.7L63.2 69.6L64.1 69.3L64.2 69.9L64.9 68.9L65.8 69.4L65.5 69.0L66.3 68.7L66.0 70.2L67.7 70.4L68.5 68.8L69.5 69.3L69.9 68.7L73.7 71.9L76.1 71.7L75.6 74.6L76.3 75.5ZM79.0 74.8L81.4 77.5L82.6 77.4L82.7 80.2L83.3 81.1L84.6 81.3L82.6 83.3L82.5 84.4L80.2 85.9L80.4 87.4L79.1 89.3L79.4 90.1L78.7 90.0L78.0 91.5L75.4 91.3L74.6 93.0L74.0 92.7L74.2 97.4L75.8 97.7L75.9 98.5L75.2 98.9L71.9 97.1L71.4 97.6L72.5 98.9L72.3 100.5L73.1 101.0L73.4 103.8L69.7 107.4L69.0 110.0L67.2 110.1L66.8 107.9L65.6 107.9L65.1 106.0L63.0 104.7L63.8 101.9L64.7 101.1L65.7 101.7L66.4 100.6L64.6 98.7L63.9 98.9L64.6 97.3L63.8 96.3L65.0 95.9L64.2 91.1L65.3 90.4L65.6 88.0L67.5 84.1L70.2 83.5L71.8 80.6L73.0 80.1L73.1 79.1L71.7 77.9L70.2 78.2L70.1 75.9L74.9 76.5L76.3 75.5L78.1 76.0L79.0 74.8Z'/><path fill-rule='nonzero' fill='" & colE & "' d='M140.8 60.3L140.6 58.4L142.2 57.1L144.8 56.5L143.9 56.2L143.5 54.5L144.6 53.2L136.8 55.4L135.6 55.0L135.8 55.6L132.6 58.7L129.3 59.0L127.5 58.4L125.0 59.2L124.2 58.1L124.6 57.0L124.1 55.9L122.2 55.8L121.7 53.8L123.6 54.6L125.1 53.8L126.9 54.0L127.8 53.0L127.5 52.3L130.3 51.2L130.9 49.4L134.0 49.2L135.5 46.9L137.6 45.4L138.5 46.4L141.9 47.2L142.7 45.9L145.2 44.8L146.0 46.0L146.8 45.9L145.4 46.9L145.6 47.9L147.5 46.9L147.9 48.7L146.1 50.7L148.2 50.4L152.0 51.9L151.9 53.6L149.4 55.1L150.8 57.9L147.9 56.5L145.2 57.3L143.3 59.2L140.8 60.3ZM140.6 58.4L136.8 60.4L136.0 61.6L135.7 61.1L134.3 64.6L133.3 65.2L133.3 64.4L132.7 64.7L130.9 66.7L131.6 68.0L129.7 70.9L129.4 73.0L128.3 73.2L128.0 72.4L126.4 74.6L126.2 73.9L125.1 74.0L125.2 70.3L126.5 70.5L126.5 69.1L128.2 68.5L126.9 67.1L127.4 66.4L125.9 65.5L124.9 66.0L125.3 63.8L123.6 64.2L123.1 63.5L122.3 64.7L121.8 64.0L120.0 65.7L118.5 64.4L114.2 64.4L112.8 67.1L113.0 64.5L112.1 63.2L112.9 62.0L112.9 60.0L115.5 59.1L117.3 59.8L124.3 59.4L127.5 58.4L132.2 58.8L135.8 55.6L135.6 55.0L136.8 55.4L143.8 53.1L144.6 53.2L143.5 54.5L143.9 56.2L144.8 56.5L142.2 57.1L140.6 58.4ZM137.9 67.2L137.4 68.5L138.2 69.0L138.1 70.1L135.1 76.3L129.1 74.7L129.7 70.9L131.5 67.9L132.3 68.6L133.2 66.8L136.0 66.9L137.3 65.9L137.9 67.2ZM126.2 69.6L124.4 68.7L115.9 68.9L112.7 67.6L113.7 66.3L113.1 65.6L114.2 64.4L118.5 64.4L120.0 65.7L121.8 64.0L122.3 64.7L123.1 63.5L123.6 64.2L124.9 63.7L125.4 63.9L124.9 66.0L126.2 65.6L128.1 67.9L128.2 68.5L126.2 69.6ZM129.2 73.0L129.1 74.7L130.9 75.1L131.4 77.1L131.2 80.1L130.7 80.9L129.8 80.7L130.2 85.1L128.7 86.9L127.8 85.7L127.1 86.5L125.3 76.4L125.5 73.9L126.4 74.6L128.0 72.4L128.3 73.2L129.2 73.0ZM140.6 58.4L140.8 60.3L139.9 61.6L140.5 63.7L139.0 66.5L137.6 67.2L137.3 65.9L136.0 66.9L133.5 66.6L132.3 68.6L131.8 68.4L130.9 66.7L132.7 64.7L133.3 64.4L133.3 65.2L134.3 64.6L135.7 61.1L136.0 61.6L136.8 60.4L140.6 58.4ZM107.1 57.8L105.5 58.1L103.3 57.4L104.0 53.2L106.5 52.3L107.6 52.9L107.3 55.9L108.0 56.8L107.1 57.8ZM125.1 72.5L125.1 74.0L125.7 74.5L125.4 76.9L123.8 76.8L123.7 78.5L123.0 78.2L123.1 80.4L122.0 81.2L121.1 79.5L120.6 80.4L119.6 76.8L120.8 74.7L121.8 74.9L122.7 74.0L123.5 74.5L123.6 73.4L125.1 72.5ZM103.8 61.1L104.5 60.9L104.7 62.3L102.3 64.5L103.5 65.8L103.6 67.0L102.2 67.2L102.3 68.4L100.9 67.9L99.8 68.5L98.3 71.9L96.0 72.0L95.2 73.3L93.2 71.0L91.5 70.7L91.2 72.1L88.2 73.2L86.7 72.4L85.1 73.7L84.1 72.2L83.0 72.6L82.6 71.7L79.9 72.4L79.2 70.5L79.2 68.7L83.0 65.7L85.8 65.7L82.6 63.2L83.4 62.1L82.0 61.3L84.7 60.6L82.8 59.1L81.7 56.0L83.3 55.7L85.7 56.7L85.9 58.3L88.8 59.9L91.0 59.3L92.2 61.0L94.7 60.7L96.7 61.8L98.4 60.9L99.8 62.2L102.7 61.5L103.4 62.1L103.8 61.1ZM86.5 102.9L86.0 102.4L84.2 104.5L83.0 104.6L80.6 102.5L80.1 103.2L79.7 102.8L79.7 103.6L78.9 103.3L79.4 104.2L77.3 105.4L77.6 106.8L76.3 106.4L75.4 107.6L74.6 105.9L73.5 108.9L72.5 108.5L69.0 109.9L69.7 107.4L73.4 103.8L73.1 101.0L72.3 100.5L72.5 98.9L71.4 97.6L71.9 97.1L73.9 98.6L75.8 98.7L75.8 97.7L74.2 97.4L74.0 92.7L74.6 93.0L75.4 91.3L78.0 91.5L78.7 90.0L79.4 90.1L79.1 89.3L80.4 87.4L80.6 85.4L82.5 84.4L82.4 83.6L84.0 84.6L88.0 83.8L87.6 86.1L88.9 86.5L89.8 85.6L91.9 85.9L91.7 86.6L92.4 86.6L93.1 83.3L97.9 86.0L98.3 87.3L99.2 86.7L100.4 87.8L100.6 88.7L98.4 89.5L97.3 91.0L98.0 93.1L97.1 93.6L98.4 93.7L96.9 94.8L96.9 95.9L94.7 98.0L89.3 100.2L86.5 102.9ZM101.8 68.3L103.1 70.2L101.7 74.5L100.4 75.4L99.4 75.1L99.3 76.3L97.5 76.0L94.5 78.6L93.1 77.6L92.2 78.3L92.3 80.1L95.7 81.0L95.1 82.1L96.9 83.3L97.5 85.1L95.0 84.7L93.1 83.3L92.4 86.6L91.7 86.6L91.9 85.9L89.8 85.6L88.9 86.5L87.6 86.0L88.1 83.9L84.0 84.6L82.6 83.6L84.6 81.3L83.3 81.1L82.7 80.2L82.6 77.4L81.4 77.5L79.0 74.8L79.4 72.5L82.6 71.7L83.0 72.6L84.1 72.2L85.1 73.7L86.7 72.4L88.2 73.2L91.2 72.1L91.5 70.7L93.2 71.0L95.2 73.3L96.0 72.0L98.3 71.9L99.8 68.5L100.9 67.9L101.8 68.3ZM107.3 87.3L107.3 88.5L106.8 88.0L107.3 87.3ZM108.1 87.0L107.9 87.9L107.6 87.0L108.1 87.0ZM107.1 57.8L109.1 59.6L110.4 59.3L113.0 60.7L111.3 64.3L109.2 63.4L108.2 61.6L108.7 62.8L106.7 62.7L107.1 62.2L105.4 60.6L105.0 61.4L105.9 62.2L104.2 63.3L103.7 64.6L108.5 68.1L108.0 68.8L105.6 68.6L105.3 70.0L104.0 70.1L103.4 71.5L104.2 72.7L107.0 73.7L107.2 75.4L106.2 77.3L107.4 78.1L107.0 79.5L108.4 79.8L107.7 81.1L108.8 86.8L108.1 86.8L108.4 86.1L107.9 86.9L107.2 86.8L107.2 85.7L106.5 86.8L106.6 85.1L106.4 87.0L104.6 87.5L104.6 89.0L104.4 85.9L103.6 85.1L104.2 85.9L103.4 86.1L103.0 87.5L100.6 88.7L99.3 86.8L98.3 87.3L98.2 86.3L96.6 85.7L97.5 84.9L96.9 83.3L95.1 82.1L95.7 81.0L93.8 80.9L92.0 79.4L93.1 77.6L94.5 78.6L97.5 76.0L99.3 76.3L99.4 75.1L100.4 75.4L101.7 74.5L103.1 70.2L101.8 68.3L102.5 68.3L102.2 67.2L103.6 66.9L102.3 64.5L104.7 62.3L104.5 60.9L103.8 61.1L104.2 59.8L103.3 57.4L105.5 58.1L107.1 57.8Z'/><path fill-rule='nonzero' fill='" & colS & "' d='M49.1 107.3L49.6 109.1L48.5 111.2L49.8 111.8L48.2 113.2L48.8 114.4L48.6 116.7L47.5 117.5L49.2 118.2L48.9 120.5L46.4 120.9L46.9 122.0L46.1 122.9L47.1 124.7L46.6 125.6L45.1 125.2L45.5 126.0L45.0 127.9L46.1 128.6L45.9 129.9L48.8 129.8L48.0 130.5L48.3 131.9L45.7 130.3L46.2 132.7L47.1 132.6L47.2 131.7L48.9 133.0L51.3 131.5L51.9 133.3L53.5 133.6L53.3 134.8L54.4 135.9L53.8 137.5L53.2 137.2L52.6 138.2L50.5 137.6L49.3 138.7L49.4 140.3L48.6 141.3L50.0 141.5L49.7 142.8L48.8 142.8L48.4 143.8L45.7 143.6L45.5 144.7L44.2 144.7L41.6 143.3L41.6 143.2L41.6 142.6L40.3 142.7L38.1 140.8L37.4 139.1L35.0 138.0L33.8 132.1L32.0 127.3L31.1 126.8L32.4 124.0L31.9 122.0L31.2 121.9L32.5 121.3L33.0 119.9L32.6 119.7L33.2 119.5L32.0 117.1L33.9 116.8L35.4 115.8L35.5 114.8L37.0 115.4L37.3 114.7L39.3 114.7L39.1 111.8L43.0 112.7L42.7 111.2L43.8 110.3L44.6 110.7L44.9 109.5L45.8 109.4L45.9 107.8L46.8 108.0L47.9 106.4L48.1 107.2L49.1 107.3ZM63.2 104.9L65.1 106.0L65.6 107.9L66.8 107.9L67.4 110.2L66.4 110.4L66.2 111.1L68.5 112.6L66.5 113.3L66.1 114.3L64.8 113.6L63.8 114.1L64.9 114.9L64.7 115.8L62.7 114.4L61.8 115.0L61.6 116.5L60.6 116.0L57.9 116.9L57.7 118.8L56.6 118.7L55.5 120.0L53.5 119.7L52.1 121.0L48.9 120.5L49.2 118.2L47.5 117.5L48.6 116.7L48.8 114.4L48.2 113.2L49.8 111.8L48.5 111.2L49.6 109.1L48.9 106.4L51.1 104.3L50.2 103.4L50.7 101.6L52.3 102.0L53.0 100.8L53.0 98.2L55.7 99.0L57.6 100.7L57.9 99.9L59.2 100.5L60.6 100.0L61.6 101.0L61.4 104.4L63.2 104.9ZM43.2 144.3L42.3 145.4L43.9 146.1L43.4 147.0L44.8 146.9L44.4 148.4L45.7 149.3L45.3 152.0L46.1 152.4L47.4 151.7L47.7 152.4L47.1 155.8L48.3 156.4L47.0 159.2L47.7 161.8L46.7 163.2L43.8 159.7L39.5 145.9L36.9 142.4L35.1 138.3L37.4 139.1L38.8 141.6L40.5 142.8L41.6 142.6L43.2 144.3ZM133.5 169.1L134.0 170.4L133.5 171.8L132.5 169.8L133.5 169.1ZM131.1 164.7L131.5 165.6L130.8 165.2L131.1 164.7ZM126.7 148.6L126.6 150.8L126.0 150.6L126.0 149.3L126.7 148.6ZM129.3 133.7L129.4 136.4L128.4 137.6L128.4 134.7L129.3 133.7ZM127.6 141.1L127.7 145.3L126.7 143.3L127.6 141.1ZM128.7 137.4L129.0 139.5L127.7 140.8L127.7 137.8L128.7 137.4ZM61.1 142.2L60.2 142.7L60.8 143.4L60.3 143.7L61.0 148.2L60.3 148.2L61.0 149.0L61.1 152.0L58.1 152.2L56.0 156.5L58.6 158.2L56.5 157.7L53.5 158.6L52.3 159.9L51.7 162.8L49.1 164.4L47.8 164.2L46.7 163.2L47.7 161.8L47.0 159.2L48.3 156.4L47.1 155.8L47.7 152.4L47.4 151.7L46.1 152.4L45.3 152.0L45.7 149.3L44.4 148.4L44.8 146.9L43.4 147.0L43.9 146.1L42.2 144.9L43.7 144.1L45.5 144.7L45.7 143.6L48.4 143.8L48.8 142.8L49.7 142.8L50.2 141.8L48.6 141.1L50.3 137.7L53.8 138.9L55.1 136.5L57.4 136.8L58.8 135.8L58.8 134.9L60.5 135.7L61.8 133.8L63.0 134.2L63.1 133.7L63.5 135.3L62.5 140.0L61.1 142.2ZM86.5 102.9L83.2 107.2L73.8 114.2L73.8 116.9L70.7 118.4L68.6 118.4L66.6 121.7L65.3 120.8L63.2 121.8L62.0 125.2L63.0 134.2L61.8 133.8L60.5 135.7L58.8 134.9L58.8 135.8L57.4 136.8L55.1 136.5L54.3 138.6L53.4 139.0L52.5 138.6L52.7 137.7L53.8 137.5L54.4 135.3L53.4 135.0L53.5 133.6L51.7 133.1L52.0 132.0L50.5 131.6L49.9 132.7L48.6 133.1L48.6 132.4L47.2 131.7L47.1 132.6L46.2 132.7L45.7 130.3L48.3 131.9L48.0 130.5L48.9 130.2L48.3 129.4L48.2 130.2L47.7 129.4L45.9 129.9L46.1 128.6L45.0 127.9L45.5 126.0L45.1 125.2L46.6 125.6L47.1 124.7L46.1 122.9L46.8 122.2L46.6 120.6L52.1 121.0L53.5 119.7L55.5 120.0L56.6 118.7L57.7 118.8L57.9 116.9L60.6 116.0L61.6 116.5L62.0 114.7L63.2 114.5L64.7 115.8L64.9 114.9L63.8 114.1L64.8 113.6L66.1 114.3L66.5 113.3L67.8 113.2L68.6 112.2L66.2 111.1L66.6 110.2L70.2 109.9L72.5 108.5L73.5 108.9L74.6 105.9L75.4 107.6L76.3 106.4L77.6 106.8L77.3 105.4L79.4 104.2L78.9 103.3L79.7 103.6L79.7 102.8L80.1 103.2L80.6 102.5L83.0 104.6L84.2 104.5L86.0 102.4L86.5 102.9ZM61.0 148.2L60.9 149.0L60.3 148.2L61.0 148.2ZM60.9 142.7L60.3 143.2L60.3 142.5L60.9 142.7Z'/></g><text x='78' y='181' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='8.5' font-weight='600' fill='rgb(71,85,105)'>" & badge & "</text></svg>"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 368f8e59-2623-51d1-bfc3-2e386b24701c
+		dataCategory: ImageUrl
+
+	measure 'Delivery Health Status' = IF([Total Orders] = 0, "—", IF([On-Time Delivery %] >= 0.65, "On Track", IF([On-Time Delivery %] >= 0.45, "Watch", "At Risk")))
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 4c645de5-2752-5268-b2fa-52a7acc93758
+
+	measure 'Sub Total Orders' = FORMAT(COALESCE([On-Time Orders], 0), "#,0") & " On-Time · " & FORMAT(COALESCE([Delayed Orders], 0), "#,0") & " Late"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 6130a51a-7b69-53cd-9ed5-94e0a8384ab5
+
+	measure 'Sub Order Value' = "Avg " & FORMAT(COALESCE([Avg Order Value], 0), "₹#,0") & " / Order"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: df33b8ab-28ff-5f41-93b3-40d9c68e145b
+
+	measure 'Sub On-Time' = FORMAT(COALESCE([On-Time Orders], 0), "#,0") & " of " & FORMAT(COALESCE([Total Orders], 0), "#,0") & " Delivered"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 47d95022-4654-5d8a-8200-ec46b720e0ba
+
+	measure 'Sub Avg Delay' = FORMAT([Delay Rate %], "0.0%") & " Late Share"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: c45c57b0-854f-5136-9bb0-76366841118d
+
+	measure 'Sub Shipping Cost' = FORMAT([Shipping Cost Ratio %], "0.0%") & " of Order Value"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 37b0224f-6e4f-561b-a98b-4f0f5529074c
+
+	measure 'Sub Active Routes' = FORMAT(CALCULATE(DISTINCTCOUNTNOBLANK(Routes[origin]), CROSSFILTER(Orders[route_id], Routes[route_id], Both), NOT(ISBLANK(Orders[route_id]))), "#,0") & " Hubs · " & FORMAT(COALESCE([Total Orders], 0), "#,0") & " Orders"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: ad939e28-b41c-505a-8484-930848aec874
+
+	measure 'Sub Route Distance' = VAR EstT = CALCULATE(AVERAGE(Routes[avg_delivery_time]), CROSSFILTER(Orders[route_id], Routes[route_id], Both)) RETURN "Avg Est. Transit " & FORMAT(COALESCE(EstT, 0), "0.0") & "d"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: b44213ae-7673-53ee-b039-d81f0456a0cf
+
+	measure 'Sub Carrier Benchmark' = "Actual OT " & FORMAT([On-Time Delivery %], "0.0%") & " (" & FORMAT(COALESCE([On-Time Orders], 0), "#,0") & ")"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 5512b1d5-ebaf-5931-81e1-8d6ce1ffa6e1
+
+	measure 'Sub Shipping Ratio' = FORMAT(COALESCE([Total Shipping Cost], 0), "₹#,0") & " Total Freight"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 02477eb8-5c60-5d75-a945-6ad6dc9e1fa4
+
+	measure 'Sub Active Suppliers' = FORMAT(COALESCE([Total Orders], 0), "#,0") & " Orders · " & FORMAT(COALESCE([Avg Order Value], 0), "₹#,0") & " Avg"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: ad5775b0-abdb-5c99-99e0-99d12473b147
+
+	measure 'Sub Lead Time' = "Actual Transit " & FORMAT(COALESCE([Avg Actual Transit Days], 0), "0.0") & "d Avg"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 51f67deb-4d3d-5b12-9b18-90870dc54435
+
+	measure 'Sub Defect Rate' = VAR ActiveS = FILTER(VALUES(Suppliers[SupplierName]), [Total Orders] > 0 && NOT(ISBLANK(Suppliers[SupplierName]))) VAR TopS = TOPN(1, ActiveS, [Avg Supplier Defect Rate], DESC, Suppliers[SupplierName], ASC) VAR SName = CONCATENATEX(TopS, Suppliers[SupplierName], ", ") VAR SRate = CALCULATE([Avg Supplier Defect Rate], TopS) RETURN IF(ISEMPTY(TopS), "No active suppliers", "Peak: " & SName & " (" & FORMAT(COALESCE(SRate, 0), "0.0%") & ")")
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 6836dae7-9567-599d-8130-4c01eadba27e
+
+	measure 'Sub Unit Cost' = "Shipping " & FORMAT(COALESCE([Avg Shipping Cost / Order], 0), "₹#,0") & " / Order"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: af38e199-4992-559b-92fd-060d67a04886
+
+	measure 'Insight Top Region' = VAR ActiveR = FILTER(VALUES(Orders[region]), [Total Orders] > 0 && NOT(ISBLANK(Orders[region]))) VAR TopR = TOPN(1, ActiveR, [Total Orders], DESC, Orders[region], ASC) VAR RName = CONCATENATEX(TopR, Orders[region], ", ") VAR ROrders = CALCULATE([Total Orders], TopR) RETURN IF(ISEMPTY(TopR), "No matching orders", RName & " leads (" & FORMAT(COALESCE(ROrders, 0), "#,0") & " orders)")
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 3085e1ad-e268-5da2-abf2-6b6fa73179c8
+
+	measure 'Insight Late Exposure' = FORMAT(COALESCE([Delayed Orders], 0), "#,0") & " late orders (" & FORMAT(COALESCE([Avg Delay (Late Orders)], 0), "0.0") & "d avg)"
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: f02fcd19-588b-5ffe-a48b-a7117fa8b5c0
+
+	measure 'Insight Top Hub' = VAR ActiveH = FILTER(VALUES(Routes[origin]), [Total Orders] > 0 && NOT(ISBLANK(Routes[origin]))) VAR TopH = TOPN(1, ActiveH, [Total Order Value], DESC, Routes[origin], ASC) VAR HName = CONCATENATEX(TopH, Routes[origin], ", ") VAR HVal = COALESCE(CALCULATE([Total Order Value], TopH), 0) RETURN IF(ISEMPTY(TopH), "Top Hub: N/A", "Top Hub: " & HName & " (₹" & FORMAT(DIVIDE(HVal, 1000, 0), "#,0") & "K)")
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: 4e424436-4e66-5448-8b5f-b796621b10b9
+
+	measure 'Insight Defect Watch' = VAR ActiveS = FILTER(VALUES(Suppliers[SupplierName]), [Total Orders] > 0 && NOT(ISBLANK(Suppliers[SupplierName]))) VAR TopS = TOPN(1, ActiveS, [Avg Supplier Defect Rate], DESC, Suppliers[SupplierName], ASC) VAR SName = CONCATENATEX(TopS, Suppliers[SupplierName], ", ") VAR SRate = CALCULATE([Avg Supplier Defect Rate], TopS) RETURN IF(ISEMPTY(TopS), "Defect: N/A", SName & " (" & FORMAT(COALESCE(SRate, 0), "0.0%") & " defect)")
+		formatString: @
+		displayFolder: 05. Dynamic Insights
+		lineageTag: e535747f-2ade-5b59-ba54-617180f3fd70
+
+	measure 'Model Dataset Summary' = FORMAT(COALESCE(COUNTROWS(Orders), 0), "#,0") & " Orders · " & FORMAT(COALESCE(COUNTROWS(Routes), 0), "#,0") & " Routes · " & FORMAT(COALESCE(COUNTROWS(Suppliers), 0), "#,0") & " Suppliers · " & FORMAT(COALESCE(COUNTROWS(Carriers), 0), "#,0") & " Carriers"
+		formatString: @
+		displayFolder: 06. Model Metadata
+		lineageTag: 825d3f63-8b94-525d-bdbf-a729d435511a
+
+	measure 'Model Order Span' = VAR MinD = MIN(Orders[order_date]) RETURN IF(ISBLANK(MinD), "No matching orders", FORMAT(MinD, "dd MMM yyyy") & " – " & FORMAT(MAX(Orders[order_date]), "dd MMM yyyy"))
+		formatString: @
+		displayFolder: 06. Model Metadata
+		lineageTag: 39cda570-862c-507c-842c-200396bf3f9e
+
+	measure 'Model Calendar Span' = FORMAT(COALESCE(COUNTROWS(DimDate), 0), "#,0") & " Days (" & FORMAT(MIN(DimDate[Date]), "yyyy-MM-dd") & " to " & FORMAT(MAX(DimDate[Date]), "yyyy-MM-dd") & ")"
+		formatString: @
+		displayFolder: 06. Model Metadata
+		lineageTag: 68c38985-1398-549f-a73e-6cc52eb4aa47
+
+	measure 'Model Missing FKs' = FORMAT(COALESCE(CALCULATE(COUNTROWS(Orders), ISBLANK(Orders[route_id])), 0), "#,0") & " route · " & FORMAT(COALESCE(CALCULATE(COUNTROWS(Orders), ISBLANK(Orders[supplier_id])), 0), "#,0") & " supplier · " & FORMAT(COALESCE(CALCULATE(COUNTROWS(Orders), ISBLANK(Orders[carrier_id])), 0), "#,0") & " carrier"
+		formatString: @
+		displayFolder: 06. Model Metadata
+		lineageTag: ba7d8609-0435-5dda-ad18-f70ee53774ae
+
+	measure 'Color KPI On-Time' = IF([Total Orders] = 0, "#94A3B8", IF([On-Time Delivery %] >= 0.70, "#34D399", IF([On-Time Delivery %] >= 0.50, "#FBBF24", "#FCA5A5")))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 0c452c54-ea56-5e3b-910f-f351a9cb608e
+
+	measure 'Color KPI Delay' = IF([Delayed Orders] = 0 || [Delay Rate %] < 0.25, "#34D399", IF([Delay Rate %] < 0.45, "#FBBF24", "#FCA5A5"))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 2f0db8fe-7da9-5eb1-bc9d-6ebaa1d89a03
+
+	measure 'Color KPI Cost Ratio' = IF([Total Order Value] = 0, "#94A3B8", IF([Shipping Cost Ratio %] <= 0.28, "#34D399", IF([Shipping Cost Ratio %] <= 0.36, "#FBBF24", "#FCA5A5")))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 25c349e1-3b4d-5191-bc05-0822ff6f636f
+
+	measure 'Color KPI Defect' = VAR d = COALESCE([Avg Supplier Defect Rate], 0) RETURN IF([Total Orders] = 0, "#94A3B8", IF(d <= 0.03, "#34D399", IF(d <= 0.075, "#FBBF24", "#FCA5A5")))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: a296ab0a-8f25-5101-9252-84182c0bd87c
+
+	measure 'Chart Color Defect Bar' = VAR d = COALESCE([Avg Supplier Defect Rate], 0) RETURN IF(d >= 0.075, "#DC2626", IF(d >= 0.03, "#F59E0B", "#0EA5E9"))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 75fac3c4-052c-55c3-805b-46cf1701c4ad
+
+	measure 'Chart Color Transit Bar' = VAR t = COALESCE([Avg Actual Transit Days], 0) RETURN IF(t > 8.2, "#EF4444", IF(t > 7.6, "#F59E0B", IF(t > 7.2, "#0EA5E9", "#0F3460")))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 8ee4cb18-936b-5ad5-9a46-e3d6a645730b
+
+	measure 'Table Color On-Time' = IF([Total Orders] = 0, "#64748B", IF([On-Time Delivery %] >= 0.55, "#047857", IF([On-Time Delivery %] >= 0.40, "#B45309", "#DC2626")))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: 62a2d925-395a-5033-a0c3-3ca70ece0dec
+
+	measure 'Table Color Order Delay' = VAR d = COALESCE(AVERAGE(Orders[delay_days]), 0) RETURN IF(d <= 0, "#047857", IF(d <= 3, "#B45309", "#DC2626"))
+		formatString: @
+		displayFolder: 07. Dynamic Conditional Colors
+		lineageTag: faba69e4-ee9c-5c7c-b896-1c9166aff65a
+
+	column _Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 0376e57a-f303-5ec4-85ba-a8cad653a963
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = #table({"_Placeholder"}, {{1}})
+				in
+					Source
+

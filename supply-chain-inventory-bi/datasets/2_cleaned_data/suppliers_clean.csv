@@ -1,0 +1,16 @@
+supplier_id,SupplierName,cost_per_unit,lead_time,defect_rate
+1,Supplier 01,255.23,7.0,0.0790
+2,Supplier 02,139.85,3.0,0.0510
+3,Supplier 03,316.59,3.0,0.0050
+4,Supplier 04,323.40,10.0,0.0170
+5,Supplier 05,79.27,5.0,0.0950
+6,Supplier 06,484.53,14.0,0.0810
+7,Supplier 07,187.08,7.0,0.0100
+8,Supplier 08,357.90,10.0,0.0440
+9,Supplier 09,104.92,,0.0500
+10,Supplier 10,65.47,7.0,0.0910
+11,Supplier 11,166.45,,0.0660
+12,Supplier 12,190.27,7.0,0.0520
+13,Supplier 13,296.02,10.0,0.0180
+14,Supplier 14,486.31,10.0,0.0780
+15,Supplier 15,472.77,5.0,0.0890

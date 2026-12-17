@@ -1,0 +1,5 @@
+expression DataFolderPath = "C:\Users\Falah Kulsum\IndianSupplyChainAnalytics_Delivery\supply-chain-inventory-bi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ead850cf-c837-50ec-8238-aae01e0ae0c5
+
+	annotation PBI_ResultType = Text
+

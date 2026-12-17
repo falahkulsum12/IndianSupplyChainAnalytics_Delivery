@@ -1,0 +1,26 @@
+relationship 1b1977d8-078c-5dc1-862a-1f77f71a0098
+	fromColumn: Orders.order_date
+	toColumn: DimDate.Date
+
+relationship f5fa561e-f366-53d6-b710-9b69d5e8e318
+	fromColumn: Orders.route_id
+	toColumn: Routes.route_id
+
+relationship e10ee758-0ed7-5c92-bd87-cddb25a278af
+	fromColumn: Orders.supplier_id
+	toColumn: Suppliers.supplier_id
+
+relationship 955e99a2-db1f-50d8-9e76-6d1afd04590f
+	fromColumn: Orders.carrier_id
+	toColumn: Carriers.carrier_id
+
+relationship 2786c213-ef4b-471f-b92e-48fd4c52fd30
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.delivery_date
+	toColumn: LocalDateTable_0c5691aa-80bc-41bb-b626-62203323509e.Date
+
+relationship 2903fc07-1917-4635-8363-8b91c4107786
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.promised_delivery_date
+	toColumn: LocalDateTable_c97a93ee-be1f-408d-977b-d5e620110682.Date
+

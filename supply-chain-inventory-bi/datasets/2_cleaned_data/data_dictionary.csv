@@ -1,0 +1,23 @@
+Table,Column,Type,CleaningRule
+Orders,order_id,Int64 (PK),"Trimmed, parsed Int64 from numeric text"
+Orders,order_date,Date (FK -> DimDate),Parsed en-US ISO date (2024-01-03..2024-12-31)
+Orders,delivery_date,Date,13 nulls preserved cleanly
+Orders,promised_delivery_date,Date,0 nulls
+Orders,shipping_cost,Double (₹),Parsed en-US decimal; 18 nulls preserved
+Orders,delivery_status,Text,Trimmed (Delivered / Delayed)
+Orders,region,Text,Trimmed (North / South / West / East / Central)
+Orders,order_value,Double (₹),Parsed en-US decimal; 13 nulls preserved
+Orders,delay_days,Double (Days),32/33 blanks imputed via Duration.Days(delivery_date - promised_delivery_date); 1 remains null (no delivery_date)
+Orders,route_id,Int64 (Hidden FK -> Routes),Float string '2.0' normalized to Int64; 12 nulls preserved
+Orders,supplier_id,Int64 (Hidden FK -> Suppliers),Float string normalized to Int64; 5 nulls preserved
+Orders,carrier_id,Int64 (Hidden FK -> Carriers),Float string normalized to Int64; 19 nulls preserved
+Orders,ActualTransitDays,Int64 (Derived),Computed Duration.Days(delivery_date - order_date)
+Routes,route_id,Int64 (PK),Unique 1..20
+Routes,origin / destination,Text,2 blank origins and 3 blank destinations labeled 'Unknown'
+Routes,RouteLabel / CorridorShort,Text (Derived),Standardized 'R01 · CityA → CityB' and 'CityA → CityB'
+Routes,distance / avg_delivery_time,Double,1 null distance preserved
+Suppliers,supplier_id / SupplierName,Int64 (PK) / Text,Generated 'Supplier 01..15' sorted by supplier_id
+Suppliers,cost_per_unit / lead_time / defect_rate,Double,2 null lead_times preserved
+Carriers,carrier_id / CarrierName,Int64 (PK) / Text,Generated 'Carrier 01..10' sorted by carrier_id
+Carriers,cost_per_km / on_time_rate,Double,3 null cost_per_km preserved
+DimDate,Date..WeekOfYear,Time Dimension,Continuous 366-day 2024 calendar with MonthNumber & YearMonthSort keys

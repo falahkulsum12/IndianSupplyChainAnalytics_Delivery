@@ -1,0 +1,9 @@
+# Python Environment Requirements (Build & Validation Automation)
+# Tested on Python 3.12+ (Windows 11)
+pillow>=10.4.0
+# Optional SVG raster fallback when headless Microsoft Edge is unavailable:
+# cairosvg>=2.7.1
+
+# Desktop Visualization & Runtime Tools (Outside pip)
+# - Power BI Desktop (Store / Desktop >= 2.132+ PBIR + TMDL enabled; verified on 2.159.1231.0)
+# - Microsoft Edge (C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe) for 2560x1440 Retina canvas export

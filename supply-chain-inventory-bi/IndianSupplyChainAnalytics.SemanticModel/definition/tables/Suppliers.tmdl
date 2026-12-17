@@ -1,0 +1,50 @@
+table Suppliers
+	lineageTag: 5729d6bb-42ff-5eab-892a-685991d4be15
+
+	column supplier_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: ce1ff157-bd7d-5632-a01e-0f982a67b915
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column SupplierName
+		dataType: string
+		lineageTag: ae556072-68f9-567e-bf1c-933d0451df57
+		summarizeBy: none
+		sourceColumn: SupplierName
+		sortByColumn: supplier_id
+
+	column cost_per_unit
+		dataType: double
+		formatString: ₹#,0.00
+		lineageTag: 53c47e75-a2a6-5334-9c95-ff0e0d4b546c
+		summarizeBy: average
+		sourceColumn: cost_per_unit
+
+	column lead_time
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 4e94b6a4-bf36-5136-bc45-1e44e025aac3
+		summarizeBy: average
+		sourceColumn: lead_time
+
+	column defect_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: dfcb2851-312f-58b8-b716-12cdcd3c2245
+		summarizeBy: average
+		sourceColumn: defect_rate
+
+	partition Suppliers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolderPath & "\suppliers_raw.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Cleaned = Table.TransformColumns(Promoted, {{"supplier_id", each Int64.From(Number.FromText(Text.Trim(_), "en-US")), Int64.Type}, {"cost_per_unit", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}, {"lead_time", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}, {"defect_rate", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}}),
+					WithName = Table.AddColumn(Cleaned, "SupplierName", each "Supplier " & Text.PadStart(Number.ToText([supplier_id]), 2, "0"), type text)
+				in
+					WithName
+

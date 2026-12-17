@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 8.8000001907348633,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 852.35573031399463,
+            "y": 300.17896153249615
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "c3cc867b-609e-586d-b6af-be97528d1772",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.35573031399463,
+            "y": 493.007751804766
+          },
+          "nodeIndex": "Carriers",
+          "nodeLineageTag": "1ef88cb5-9b1a-56e4-97c9-72c89a020e94",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 51.95340858822567,
+            "y": 550.35792306499229
+          },
+          "nodeIndex": "DimDate",
+          "nodeLineageTag": "2a3adc3c-25d7-513c-802a-957c9456b808",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.18229175869919,
+            "y": 200.18786808973834
+          },
+          "nodeIndex": "Orders",
+          "nodeLineageTag": "6b5de281-59da-5c90-9f69-b41b058513c3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 15.460101832091482
+          },
+          "nodeIndex": "Routes",
+          "nodeLineageTag": "e7b77b74-2367-5f3d-9574-c554e68d51c2",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 535.34166867215924,
+            "y": -50
+          },
+          "nodeIndex": "Suppliers",
+          "nodeLineageTag": "5729d6bb-42ff-5eab-892a-685991d4be15",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

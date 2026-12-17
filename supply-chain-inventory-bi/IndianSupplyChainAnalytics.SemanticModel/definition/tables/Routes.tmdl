@@ -1,0 +1,63 @@
+table Routes
+	lineageTag: e7b77b74-2367-5f3d-9574-c554e68d51c2
+
+	column route_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 59522599-4454-5412-9d6f-4aa0ed70c422
+		summarizeBy: none
+		sourceColumn: route_id
+
+	column origin
+		dataType: string
+		lineageTag: 0576e3b8-b813-5999-9550-f796831a0fd3
+		summarizeBy: none
+		sourceColumn: origin
+
+	column destination
+		dataType: string
+		lineageTag: c1daaf88-3c5a-5326-808a-f0e3292431e7
+		summarizeBy: none
+		sourceColumn: destination
+
+	column RouteLabel
+		dataType: string
+		lineageTag: 36262766-4bef-546f-9578-a0cdd36d58f0
+		summarizeBy: none
+		sourceColumn: RouteLabel
+		sortByColumn: route_id
+
+	column CorridorShort
+		dataType: string
+		lineageTag: 93cd5e0c-3c68-5d9e-a815-55563b596bb0
+		summarizeBy: none
+		sourceColumn: CorridorShort
+		sortByColumn: route_id
+
+	column distance
+		dataType: double
+		formatString: #,0.0
+		lineageTag: d7891cb9-b2d5-5305-a0a9-7fb5d06c7e54
+		summarizeBy: average
+		sourceColumn: distance
+
+	column avg_delivery_time
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 4addbee0-38b7-5960-8e24-5d629f9a05dd
+		summarizeBy: average
+		sourceColumn: avg_delivery_time
+
+	partition Routes = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolderPath & "\routes_raw.csv"), [Delimiter=",", Columns=5, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Cleaned = Table.TransformColumns(Promoted, {{"route_id", each Int64.From(Number.FromText(Text.Trim(_), "en-US")), Int64.Type}, {"origin", each if _ = null or Text.Trim(_) = "" then "Unknown" else Text.Trim(_), type text}, {"destination", each if _ = null or Text.Trim(_) = "" then "Unknown" else Text.Trim(_), type text}, {"distance", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}, {"avg_delivery_time", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}}),
+					WithLabel = Table.AddColumn(Cleaned, "RouteLabel", each "R" & Text.PadStart(Number.ToText([route_id]), 2, "0") & " · " & [origin] & " → " & [destination], type text),
+					WithShort = Table.AddColumn(WithLabel, "CorridorShort", each [origin] & " → " & [destination], type text)
+				in
+					WithShort
+

@@ -1,0 +1,43 @@
+table Carriers
+	lineageTag: 1ef88cb5-9b1a-56e4-97c9-72c89a020e94
+
+	column carrier_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 12834ffe-e295-55d6-886d-307c7a9ecc08
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column CarrierName
+		dataType: string
+		lineageTag: bde25810-a16a-52c2-9131-ecb358474ed3
+		summarizeBy: none
+		sourceColumn: CarrierName
+		sortByColumn: carrier_id
+
+	column cost_per_km
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 850c49b9-2de2-5239-bc2d-a4f8b1aab86b
+		summarizeBy: average
+		sourceColumn: cost_per_km
+
+	column on_time_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: c38d4aaa-49b0-5db4-8831-1f6939c51490
+		summarizeBy: average
+		sourceColumn: on_time_rate
+
+	partition Carriers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolderPath & "\carriers_raw.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Cleaned = Table.TransformColumns(Promoted, {{"carrier_id", each Int64.From(Number.FromText(Text.Trim(_), "en-US")), Int64.Type}, {"cost_per_km", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}, {"on_time_rate", each if _ = null or Text.Trim(_) = "" then null else Number.FromText(Text.Trim(_), "en-US"), type number}}),
+					WithName = Table.AddColumn(Cleaned, "CarrierName", each "Carrier " & Text.PadStart(Number.ToText([carrier_id]), 2, "0"), type text)
+				in
+					WithName
+

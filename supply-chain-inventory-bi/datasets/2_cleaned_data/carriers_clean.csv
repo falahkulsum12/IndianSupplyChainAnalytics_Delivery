@@ -1,0 +1,11 @@
+carrier_id,CarrierName,cost_per_km,on_time_rate
+1,Carrier 01,,0.9600
+2,Carrier 02,,0.7500
+3,Carrier 03,5.68,0.7900
+4,Carrier 04,10.83,0.7800
+5,Carrier 05,17.43,0.8000
+6,Carrier 06,9.21,0.8500
+7,Carrier 07,,0.9200
+8,Carrier 08,6.12,0.9800
+9,Carrier 09,16.58,0.7600
+10,Carrier 10,5.08,0.9300

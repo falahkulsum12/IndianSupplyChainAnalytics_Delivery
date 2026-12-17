@@ -1,0 +1,66 @@
+{
+  "name": "IndiaSupplyChainTheme",
+  "dataColors": [
+    "#0F3460",
+    "#EF4444",
+    "#0EA5E9",
+    "#10B981",
+    "#F59E0B",
+    "#475569",
+    "#8B5CF6"
+  ],
+  "background": "#EDF2F7",
+  "foreground": "#0F172A",
+  "tableAccent": "#0F3460",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#0F172A",
+      "fontSize": 10.5
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1E293B",
+      "fontSize": 9.5
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#64748B",
+      "fontSize": 8.5
+    },
+    "callout": {
+      "fontFace": "Segoe UI Bold",
+      "color": "#FFFFFF",
+      "fontSize": 19
+    }
+  },
+  "visualStyles": {
+    "actionButton": {
+      "*": {
+        "fill": [
+          {
+            "show": false
+          }
+        ],
+        "outline": [
+          {
+            "show": false
+          }
+        ],
+        "icon": [
+          {
+            "show": false
+          }
+        ],
+        "text": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

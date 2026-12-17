@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DimDate","Carriers","Routes","Suppliers","Orders","_Measures","DataFolderPath"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimDate
+ref table Carriers
+ref table Routes
+ref table Suppliers
+ref table Orders
+ref table _Measures
+ref table DateTableTemplate_cd1521d8-e40a-4805-aaea-a92bf05606fc
+ref table LocalDateTable_0c5691aa-80bc-41bb-b626-62203323509e
+ref table LocalDateTable_c97a93ee-be1f-408d-977b-d5e620110682
+
+ref cultureInfo en-US
+

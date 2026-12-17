@@ -1,0 +1,135 @@
+table Orders
+	lineageTag: 6b5de281-59da-5c90-9f69-b41b058513c3
+
+	column order_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 242b7c42-b0b1-5879-a534-4e75e5958028
+		summarizeBy: sum
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 88e6bb53-84b1-57a1-b0ba-617b31171679
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivery_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 57ce845b-2f2b-5788-9623-80d32658603f
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 2786c213-ef4b-471f-b92e-48fd4c52fd30
+			defaultHierarchy: LocalDateTable_0c5691aa-80bc-41bb-b626-62203323509e.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column promised_delivery_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: cff780b9-0dda-50b8-9da8-9927e8ea9265
+		summarizeBy: none
+		sourceColumn: promised_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 2903fc07-1917-4635-8363-8b91c4107786
+			defaultHierarchy: LocalDateTable_c97a93ee-be1f-408d-977b-d5e620110682.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column shipping_cost
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 0022ded4-dcac-5bb1-8772-730ca9101e19
+		summarizeBy: sum
+		sourceColumn: shipping_cost
+
+	column delivery_status
+		dataType: string
+		lineageTag: 43c9f7d5-77d6-5082-8034-afd51d4e190e
+		summarizeBy: none
+		sourceColumn: delivery_status
+
+	column region
+		dataType: string
+		lineageTag: 4cc659f1-9b49-59d5-a97d-bc14403215bc
+		summarizeBy: none
+		sourceColumn: region
+
+	column order_value
+		dataType: double
+		formatString: ₹#,0
+		lineageTag: 63505af3-2152-5be6-bd50-53b318d50c9d
+		summarizeBy: sum
+		sourceColumn: order_value
+
+	column delay_days
+		dataType: double
+		formatString: #,0.0
+		lineageTag: fb52e022-bebd-571b-ad36-34b968a60abc
+		summarizeBy: sum
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84f3a251-6bb7-51df-9c62-76347ceb19df
+		summarizeBy: none
+		sourceColumn: route_id
+
+	column supplier_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f6deda3-bd78-5c83-9539-96a8943f305c
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+	column carrier_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed803545-1b38-5fed-8dfd-a7803a0089a9
+		summarizeBy: none
+		sourceColumn: carrier_id
+
+	column ActualTransitDays
+		dataType: int64
+		formatString: 0
+		lineageTag: 384d6117-3379-5ff0-a052-dce2f6a817e6
+		summarizeBy: sum
+		sourceColumn: ActualTransitDays
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolderPath & "\orders_raw.csv"), [Delimiter=",", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ParseInt = (v as nullable text) as nullable number => if v = null or Text.Trim(v) = "" then null else Int64.From(Number.FromText(Text.Trim(v), "en-US")),
+					ParseNum = (v as nullable text) as nullable number => if v = null or Text.Trim(v) = "" then null else Number.FromText(Text.Trim(v), "en-US"),
+					ParseDate = (v as nullable text) as nullable date => if v = null or Text.Trim(v) = "" then null else Date.FromText(Text.Trim(v), "en-US"),
+					Cleaned = Table.TransformColumns(Promoted, {{"order_id", ParseInt, Int64.Type}, {"order_date", ParseDate, type date}, {"delivery_date", ParseDate, type date}, {"promised_delivery_date", ParseDate, type date}, {"shipping_cost", ParseNum, type number}, {"delivery_status", each Text.Trim(_), type text}, {"region", each Text.Trim(_), type text}, {"order_value", ParseNum, type number}, {"delay_days", ParseNum, type number}, {"route_id", ParseInt, Int64.Type}, {"supplier_id", ParseInt, Int64.Type}, {"carrier_id", ParseInt, Int64.Type}}),
+					FillDelay = Table.AddColumn(Cleaned, "delay_days_clean", each if [delay_days] <> null then [delay_days] else if [delivery_date] <> null and [promised_delivery_date] <> null then Duration.Days([delivery_date] - [promised_delivery_date]) else null, type number),
+					DropOldDelay = Table.RemoveColumns(FillDelay, {"delay_days"}),
+					RenameDelay = Table.RenameColumns(DropOldDelay, {{"delay_days_clean", "delay_days"}}),
+					WithTransit = Table.AddColumn(RenameDelay, "ActualTransitDays", each if [delivery_date] <> null and [order_date] <> null then Duration.Days([delivery_date] - [order_date]) else null, Int64.Type)
+				in
+					WithTransit
+
